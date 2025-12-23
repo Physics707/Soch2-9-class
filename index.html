@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СОЧ 2 четверть — Физика 9 класс</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel (for JSX in one file) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* немного приятной темной типографики */
+    html, body { background: #0b1220; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.25); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: rgba(2,6,23,.2); }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useRef, useState } = React;
+
+    // =========================
+    // НАСТРОЙКА: вставьте сюда URL вашего Apps Script Web App
+    // =========================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwlrRLCeoZKyDvItjf354P8FFeHmU0LHmHPUsBNJdAcmXUOhD2sLp7vSNuuX-fWJnIO/exec";
+
+    // =========================
+    // ВОПРОСЫ (30): 15 тестов + 15 задач (целое число)
+    // Формулы НЕ показываем (только численные данные и условия).
+    // Для задач используем: g = 10 м/с², π = 3 (если нужно).
+    // =========================
+    const QUESTIONS = [
+      // ---- 15 теоретических (type: "mcq") ----
+      {
+        id: "T1",
+        type: "mcq",
+        topic: "Первый закон Ньютона",
+        text: "Первый закон Ньютона выполняется в системе отсчёта, которая называется…",
+        options: ["равнопеременная", "инерциальная", "вращающаяся", "неподвижная относительно Земли всегда"],
+        answerIndex: 1
+      },
+      {
+        id: "T2",
+        type: "mcq",
+        topic: "Инерция",
+        text: "Инерция — это способность тела…",
+        options: ["изменять форму под действием силы", "сохранять скорость неизменной при отсутствии внешнего воздействия", "увеличивать массу при движении", "всегда двигаться по окружности"],
+        answerIndex: 1
+      },
+      {
+        id: "T3",
+        type: "mcq",
+        topic: "Второй закон Ньютона, масса",
+        text: "При одной и той же результирующей силе большее ускорение получит тело с…",
+        options: ["большей массой", "меньшей массой", "любой массой одинаково", "нулевой массой"],
+        answerIndex: 1
+      },
+      {
+        id: "T4",
+        type: "mcq",
+        topic: "Третий закон Ньютона",
+        text: "Силы взаимодействия двух тел (действие и противодействие)…",
+        options: ["приложены к одному телу и взаимно уничтожаются", "равны по модулю, противоположны по направлению и приложены к разным телам", "всегда направлены в одну сторону", "возникают только при движении тел"],
+        answerIndex: 1
+      },
+      {
+        id: "T5",
+        type: "mcq",
+        topic: "Силы в механике",
+        text: "Какая сила возникает при деформации тела и стремится вернуть тело в исходное состояние?",
+        options: ["сила тяжести", "сила упругости", "сила Архимеда", "сила трения покоя"],
+        answerIndex: 1
+      },
+      {
+        id: "T6",
+        type: "mcq",
+        topic: "Силы в механике",
+        text: "Сила трения скольжения направлена…",
+        options: ["по направлению движения", "против направления движения", "перпендикулярно движению", "всегда вверх"],
+        answerIndex: 1
+      },
+      {
+        id: "T7",
+        type: "mcq",
+        topic: "Закон всемирного тяготения",
+        text: "Сила гравитационного притяжения между двумя телами увеличится, если…",
+        options: ["увеличить расстояние между телами", "уменьшить расстояние между телами", "уменьшить массы тел", "заменить одно тело на немагнитное"],
+        answerIndex: 1
+      },
+      {
+        id: "T8",
+        type: "mcq",
+        topic: "Вес тела и невесомость",
+        text: "Невесомость — это состояние, при котором…",
+        options: ["на тело не действует сила тяжести", "вес тела равен нулю из-за отсутствия опоры/подвеса при действии силы тяжести", "масса тела становится равной нулю", "тело не может двигаться"],
+        answerIndex: 1
+      },
+      {
+        id: "T9",
+        type: "mcq",
+        topic: "Движение под действием силы тяжести",
+        text: "Если тело брошено вертикально вверх, то в процессе подъёма его скорость…",
+        options: ["увеличивается", "уменьшается", "остаётся постоянной", "сначала уменьшается, затем увеличивается"],
+        answerIndex: 1
+      },
+      {
+        id: "T10",
+        type: "mcq",
+        topic: "Движение под действием силы тяжести",
+        text: "Ускорение свободного падения направлено…",
+        options: ["вверх", "вниз к центру Земли", "вдоль скорости тела", "перпендикулярно силе тяжести"],
+        answerIndex: 1
+      },
+      {
+        id: "T11",
+        type: "mcq",
+        topic: "Спутники Земли",
+        text: "Искусственный спутник Земли при движении по круговой орбите находится…",
+        options: ["в состоянии покоя", "в состоянии свободного падения вокруг Земли", "в равномерном прямолинейном движении", "под действием только силы трения воздуха"],
+        answerIndex: 1
+      },
+      {
+        id: "T12",
+        type: "mcq",
+        topic: "Силы в механике",
+        text: "Вес тела — это…",
+        options: ["сила, с которой тело притягивается к Земле", "сила, с которой тело действует на опору или подвес", "масса тела, умноженная на скорость", "сила трения между телом и опорой"],
+        answerIndex: 1
+      },
+      {
+        id: "T13",
+        type: "mcq",
+        topic: "Второй закон Ньютона",
+        text: "Если результирующая сила равна нулю, то ускорение тела…",
+        options: ["равно нулю", "максимально", "равно g", "может быть любым"],
+        answerIndex: 0
+      },
+      {
+        id: "T14",
+        type: "mcq",
+        topic: "Закон всемирного тяготения",
+        text: "Сила тяготения между телами зависит от…",
+        options: ["только их скоростей", "их масс и расстояния между ними", "только температуры тел", "площади поверхности тел"],
+        answerIndex: 1
+      },
+      {
+        id: "T15",
+        type: "mcq",
+        topic: "Третий закон Ньютона",
+        text: "Когда человек отталкивается от стены, стена действует на человека силой…",
+        options: ["меньше", "больше", "равной по модулю и противоположной по направлению", "нулевой"],
+        answerIndex: 2
+      },
+
+      // ---- 15 расчетных задач (type: "num") ----
+      // Ответ: целое число (без единиц)
+     {
+    id: "N1",
+    type: "num",
+    topic: "Второй закон Ньютона",
+    text: "На тело массой 4 кг действуют силы 18 Н и 6 Н в противоположных направлениях. Найдите ускорение тела.",
+    answer: 3
+  },
+  {
+    id: "N2",
+    type: "num",
+    topic: "Второй закон Ньютона, масса",
+    text: "Результирующая сила, действующая на тело, равна 20 Н. Ускорение тела 2 м/с². Найдите массу тела.",
+    answer: 10
+  },
+  {
+    id: "N3",
+    type: "num",
+    topic: "Вес тела",
+    text: "Тело массой 5 кг движется вниз с ускорением 2 м/с². Примите g = 10. Найдите вес тела.",
+    answer: 40
+  },
+  {
+    id: "N4",
+    type: "num",
+    topic: "Силы в механике (трение)",
+    text: "Брусок массой 5 кг движется по горизонтальной поверхности с ускорением 2 м/с². К нему приложена сила 20 Н. Примите g = 10. Найдите коэффициент трения.",
+    answer: 0.2
+  },
+  {
+    id: "N5",
+    type: "num",
+    topic: "Силы (сумма сил)",
+    text: "На тело действуют три силы: 12 Н вправо, 5 Н вправо и 9 Н влево. Найдите модуль результирующей силы.",
+    answer: 8
+  },
+  {
+    id: "N6",
+    type: "num",
+    topic: "Движение под действием силы тяжести",
+    text: "Тело брошено вертикально вниз с начальной скоростью 10 м/с с высоты 60 м. Примите g = 10. Найдите время движения до земли.",
+    answer: 2
+  },
+  {
+    id: "N7",
+    type: "num",
+    topic: "Движение под действием силы тяжести",
+    text: "Тело брошено вертикально вверх со скоростью 30 м/с. Примите g = 10. Найдите максимальную высоту подъёма.",
+    answer: 45
+  },
+  {
+    id: "N8",
+    type: "num",
+    topic: "Третий закон Ньютона",
+    text: "Человек массой 60 кг отталкивается от лодки массой 120 кг с силой 300 Н. Найдите силу, действующую на человека со стороны лодки.",
+    answer: 300
+  },
+  {
+    id: "N9",
+    type: "num",
+    topic: "Закон всемирного тяготения",
+    text: "Два тела массами 5 кг и 10 кг находятся на расстоянии 1 м. Примите G = 2. Найдите силу гравитационного притяжения.",
+    answer: 100
+  },
+  {
+    id: "N10",
+    type: "num",
+    topic: "Вес тела",
+    text: "Тело массой 4 кг находится в лифте, движущемся вверх с ускорением 5 м/с². Найдите вес тела. Примите g = 10.",
+    answer: 60
+  },
+  {
+    id: "N11",
+    type: "num",
+    topic: "Силы (натяжение нити)",
+    text: "Груз массой 3 кг движется вверх с ускорением 4 м/с². Примите g = 10. Найдите силу натяжения нити.",
+    answer: 42
+  },
+  {
+    id: "N12",
+    type: "num",
+    topic: "Второй закон Ньютона",
+    text: "На тело массой 6 кг действуют силы 30 Н и 6 Н в одном направлении, а сила 12 Н — в противоположном. Найдите ускорение.",
+    answer: 4
+  },
+  {
+    id: "N13",
+    type: "num",
+    topic: "Движение под действием силы тяжести",
+    text: "Тело брошено вертикально вверх. Через 2 с его скорость равна 10 м/с. Примите g = 10. Найдите начальную скорость.",
+    answer: 30
+  },
+  {
+    id: "N14",
+    type: "num",
+    topic: "Спутники Земли (орбитальная скорость)",
+    text: "Примите радиус Земли R = 6 400 000 м и g = 10 м/с². Найдите первую космическую скорость (округлите до целого).",
+    answer: 8000
+  },
+  {
+    id: "N15",
+    type: "num",
+    topic: "Спутники Земли (орбитальный период)",
+    text: "Спутник движется по круговой орбите радиуса 6 400 000 м со скоростью 8000 м/с. Примите π = 3. Найдите период обращения.",
+    answer: 4800
+  }
+    ];
+
+    // =========================
+    // ВСПОМОГАТЕЛЬНОЕ
+    // =========================
+    function shuffleArray(arr, seedStr) {
+      // простая детерминированная "перетасовка", чтобы варианты/вопросы были стабильны внутри варианта
+      let seed = 0;
+      for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function nowISO() {
+      return new Date().toISOString();
+    }
+
+    function clampText(s, max=80) {
+      const t = (s || "").trim();
+      if (t.length <= max) return t;
+      return t.slice(0, max) + "…";
+    }
+
+    // =========================
+    // UI
+    // =========================
+    function App() {
+      const [stage, setStage] = useState("setup"); // setup -> disclaimer -> test -> result
+      const [fio, setFio] = useState("");
+      const [klass, setKlass] = useState("9Б");
+      const [variant, setVariant] = useState("Вариант 1");
+
+      const [startedAt, setStartedAt] = useState(null);
+      const [endedAt, setEndedAt] = useState(null);
+
+      const [attempt, setAttempt] = useState(1);
+      const [reasonEnd, setReasonEnd] = useState("Завершено");
+
+      const [qIndex, setQIndex] = useState(0);
+      const [answers, setAnswers] = useState({}); // { [qid]: {type, value} }
+      const [secondsLeft, setSecondsLeft] = useState(0);
+
+      const timerRef = useRef(null);
+      const endedRef = useRef(false);
+
+      // попытки (локально в браузере)
+      useEffect(() => {
+        const key = "soch9_attempts_total";
+        const raw = localStorage.getItem(key);
+        const n = raw ? parseInt(raw, 10) : 0;
+        setAttempt(Math.max(1, n + 1));
+      }, []);
+
+      const variantKey = useMemo(() => `${variant}-${klass}`, [variant, klass]);
+
+     const orderedQuestions = useMemo(() => {
+  const seed = variant === "Вариант 1" ? "V1" : "V2";
+
+  // 1️⃣ отдельно теоретические
+  const theory = QUESTIONS.filter(q => q.type === "mcq");
+
+  // 2️⃣ отдельно расчетные
+  const numeric = QUESTIONS.filter(q => q.type === "num");
+
+  // 3️⃣ перемешиваем ВНУТРИ групп (если нужно)
+  const shuffledTheory = shuffleArray(theory, seed + "-T");
+  const shuffledNumeric = shuffleArray(numeric, seed + "-N");
+
+  // 4️⃣ перемешиваем варианты ответов ТОЛЬКО у тестов
+  const theoryWithShuffledOptions = shuffledTheory.map((q) => {
+    const opt = q.options.map((text, idx) => ({ text, idx }));
+    const shuffled = shuffleArray(opt, `${seed}-${q.id}-opts`);
+    const newOptions = shuffled.map(x => x.text);
+    const newAnswerIndex = shuffled.findIndex(x => x.idx === q.answerIndex);
+
+    return { ...q, options: newOptions, answerIndex: newAnswerIndex };
+  });
+
+  // 5️⃣ объединяем: сначала тесты → потом задачи
+  return [...theoryWithShuffledOptions, ...shuffledNumeric];
+}, [variant]);
+
+
+      const currentQ = orderedQuestions[qIndex];
+
+      // таймер на вопрос
+      const qTimeLimit = useMemo(() => {
+        if (!currentQ) return 0;
+        return currentQ.type === "mcq" ? 40 : 120;
+      }, [currentQ]);
+
+      // античит: уход со вкладки / сворачивание
+      useEffect(() => {
+        function handleVisibility() {
+          if (document.hidden) {
+            endAttempt("Античит: переход со вкладки/сворачивание");
+          }
+        }
+        function handleBlur() {
+          // если пользователь переключился на другое окно
+          // (иногда visibilitychange не срабатывает на некоторых сценариях)
+          endAttempt("Античит: потеря фокуса окна");
+        }
+        document.addEventListener("visibilitychange", handleVisibility);
+        window.addEventListener("blur", handleBlur);
+
+        return () => {
+          document.removeEventListener("visibilitychange", handleVisibility);
+          window.removeEventListener("blur", handleBlur);
+        };
+      }, [stage, qIndex, answers, fio, klass, variant, attempt]);
+
+      // запуск/обновление таймера в режиме теста
+      useEffect(() => {
+        if (stage !== "test") return;
+        if (!currentQ) return;
+
+        // сброс таймера на новый вопрос
+        setSecondsLeft(qTimeLimit);
+
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
+          setSecondsLeft(prev => {
+            if (prev <= 1) {
+              // время вышло -> auto next
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+              // фиксируем "пустой" ответ, если его нет
+              setAnswers(a => {
+                if (a[currentQ.id]) return a;
+                return { ...a, [currentQ.id]: { type: currentQ.type, value: null } };
+              });
+              // следующий вопрос (без подсказок)
+              setTimeout(() => goNext(), 150);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+
+        return () => {
+          if (timerRef.current) clearInterval(timerRef.current);
+          timerRef.current = null;
+        };
+      }, [stage, qIndex, qTimeLimit]);
+
+      function validateSetup() {
+        const f = fio.trim();
+        if (f.length < 5) return "Введите ФИ (минимум 5 символов).";
+        return null;
+      }
+
+      function startDisclaimer() {
+        const err = validateSetup();
+        if (err) {
+          alert(err);
+          return;
+        }
+        setStage("disclaimer");
+      }
+
+      function startTest() {
+        endedRef.current = false;
+
+        // поставить попытку в localStorage (как "начата")
+        const key = "soch9_attempts_total";
+        const raw = localStorage.getItem(key);
+        const n = raw ? parseInt(raw, 10) : 0;
+        localStorage.setItem(key, String(n + 1));
+        setAttempt(n + 1);
+
+        setStartedAt(nowISO());
+        setEndedAt(null);
+        setReasonEnd("В процессе");
+        setAnswers({});
+        setQIndex(0);
+        setStage("test");
+      }
+
+      function setAnswerMCQ(qid, idx) {
+        setAnswers(a => ({ ...a, [qid]: { type: "mcq", value: idx } }));
+      }
+
+      function setAnswerNUM(qid, valueStr) {
+        // разрешаем только целые (в т.ч. отрицательные)
+        const cleaned = valueStr.replace(/[^\d-]/g, "");
+        setAnswers(a => ({ ...a, [qid]: { type: "num", value: cleaned } }));
+      }
+
+      function goNext() {
+        if (stage !== "test") return;
+        if (!currentQ) return;
+
+        // НЕ показываем правильно/неправильно
+        const next = qIndex + 1;
+        if (next >= orderedQuestions.length) {
+          endAttempt("Завершено");
+        } else {
+          setQIndex(next);
+        }
+      }
+
+      function computeScore() {
+        let score = 0;
+        for (const q of orderedQuestions) {
+          const a = answers[q.id];
+          if (!a) continue;
+
+          if (q.type === "mcq") {
+            if (typeof a.value === "number" && a.value === q.answerIndex) score += 1;
+          } else {
+            // num
+            const v = (a.value ?? "").toString().trim();
+            if (v === "") continue;
+            const n = parseInt(v, 10);
+            if (!Number.isNaN(n) && n === q.answer) score += 1;
+          }
+        }
+        return score;
+      }
+
+      function sendResult(payload) {
+        // Отправка в Google Sheets через Apps Script Web App.
+        // Чтобы не упираться в CORS, используем mode:'no-cors' и form-urlencoded.
+        try {
+          if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR")) return;
+
+          const form = new URLSearchParams();
+          Object.entries(payload).forEach(([k, v]) => form.append(k, String(v)));
+
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: form
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      function endAttempt(reason) {
+        // защита от повторного завершения (античит/таймер/кнопка)
+        if (endedRef.current) return;
+        if (stage !== "test" && stage !== "disclaimer") return; // завершать попытку разумно только тут
+        endedRef.current = true;
+
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = null;
+
+        const ended = nowISO();
+        setEndedAt(ended);
+        setReasonEnd(reason);
+
+        // если тест еще не начат (мы на дисклеймере), считаем 0 и отправляем тоже как попытку
+        const score = (stage === "test") ? computeScore() : 0;
+
+        const payload = {
+          timestamp: ended,
+          fio: fio.trim(),
+          className: klass,
+          variant: variant,
+          score: score,
+          attempt: attempt,
+          reason: reason,
+          startedAt: startedAt || "",
+          endedAt: ended
+        };
+
+        sendResult(payload);
+        setStage("result");
+      }
+
+      const score = useMemo(() => {
+        if (stage !== "result") return 0;
+        return computeScore();
+      }, [stage, answers, qIndex]);
+
+      // =========================
+      // RENDER
+      // =========================
+      return (
+        <div className="min-h-screen">
+          <div className="max-w-3xl mx-auto px-4 py-6">
+            <header className="mb-6">
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 shadow-lg p-5">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight">СОЧ (2 четверть) — Физика, 9 класс</h1>
+                    <p className="text-slate-300 text-sm mt-1">
+                      Темы: законы Ньютона, силы в механике, тяготение, вес/невесомость, спутники, движение под действием силы тяжести.
+                    </p>
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    <div>Формат: 30 вопросов</div>
+                    <div>Тест: 40с • Задача: 2мин</div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {stage === "setup" && (
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 shadow-lg p-5">
+                <h2 className="text-lg font-semibold mb-4">Данные ученика</h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm text-slate-300">ФИ (полностью)</label>
+                    <input
+                      className="mt-2 w-full rounded-xl bg-slate-950/70 border border-slate-700/70 px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500/50"
+                      placeholder=" "
+                      value={fio}
+                      onChange={(e) => setFio(e.target.value)}
+                      autoComplete="off"
+                    />
+                    <p className="text-xs text-slate-400 mt-2">Без подсказок верно/неверно. Кнопки «Назад» нет.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    <div>
+                      <label className="text-sm text-slate-300">Класс</label>
+                      <select
+                        className="mt-2 w-full rounded-xl bg-slate-950/70 border border-slate-700/70 px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500/50"
+                        value={klass}
+                        onChange={(e) => setKlass(e.target.value)}
+                      >
+                        {["9Б","9В","9Е","9Ж","9З","9И"].map(k => (
+                          <option key={k} value={k}>{k}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-sm text-slate-300">Вариант</label>
+                      <select
+                        className="mt-2 w-full rounded-xl bg-slate-950/70 border border-slate-700/70 px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500/50"
+                        value={variant}
+                        onChange={(e) => setVariant(e.target.value)}
+                      >
+                        {["Вариант 1", "Вариант 2"].map(v => (
+                          <option key={v} value={v}>{v}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <div className="text-xs text-slate-400">
+                    Попытка будет засчитана при старте. При выходе со вкладки тест завершится автоматически.
+                  </div>
+
+                  <button
+                    onClick={startDisclaimer}
+                    className="rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 px-5 py-3 font-semibold shadow"
+                  >
+                    Продолжить
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {stage === "disclaimer" && (
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 shadow-lg p-5">
+                <h2 className="text-lg font-semibold mb-3">Дисклеймер</h2>
+
+                <div className="text-slate-200 text-sm leading-relaxed space-y-2">
+                  <p>1) Во время теста нельзя сворачивать окно, переключаться на другие вкладки или приложения.</p>
+                  <p>2) При сворачивании/переходе с вкладки попытка завершится автоматически и будет отправлена.</p>
+                  <p>3) На вопросы теста даётся <b>40 секунд</b>, на задачи — <b>2 минуты</b>. По истечении времени происходит переход к следующему вопросу.</p>
+                  <p>4) Подсказок «верно/неверно» нет. Вернуться назад нельзя.</p>
+                </div>
+
+                <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+                  <button
+                    onClick={() => setStage("setup")}
+                    className="rounded-xl bg-slate-800 hover:bg-slate-700 px-5 py-3 font-semibold border border-slate-700"
+                  >
+                    Назад к данным
+                  </button>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => endAttempt("Завершено до начала (дисклеймер)")}
+                      className="rounded-xl bg-rose-600 hover:bg-rose-500 px-5 py-3 font-semibold shadow"
+                    >
+                      Отказаться
+                    </button>
+                    <button
+                      onClick={startTest}
+                      className="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-3 font-semibold shadow"
+                    >
+                      Начать тест
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {stage === "test" && currentQ && (
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 shadow-lg p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="text-sm text-slate-300">
+                    <div className="font-semibold text-slate-100">
+                      Вопрос {qIndex + 1} / {orderedQuestions.length}
+                      <span className="text-slate-400 font-normal"> • {currentQ.type === "mcq" ? "Тест" : "Задача"}</span>
+                    </div>
+                    <div className="text-xs text-slate-400 mt-1">
+                      Тема: {currentQ.topic}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-xl bg-slate-950/60 border border-slate-700/60 px-4 py-2">
+                      <div className="text-xs text-slate-400">Осталось</div>
+                      <div className="text-lg font-bold tabular-nums">
+                        {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:{String(secondsLeft % 60).padStart(2, "0")}
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-slate-400 text-right hidden sm:block">
+                      <div>{fio.trim()}</div>
+                      <div>{klass} • {variant}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <hr className="my-4 border-slate-700/60" />
+
+                <div className="text-base sm:text-lg font-semibold leading-snug">
+                  {currentQ.text}
+                </div>
+
+                <div className="mt-4">
+                  {currentQ.type === "mcq" ? (
+                    <div className="grid grid-cols-1 gap-3">
+                      {currentQ.options.map((opt, idx) => {
+                        const selected = answers[currentQ.id]?.value === idx;
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => setAnswerMCQ(currentQ.id, idx)}
+                            className={[
+                              "text-left rounded-xl border px-4 py-3 transition",
+                              selected
+                                ? "bg-sky-600/20 border-sky-500/60"
+                                : "bg-slate-950/40 border-slate-700/60 hover:bg-slate-950/70"
+                            ].join(" ")}
+                          >
+                            <div className="flex gap-3 items-start">
+                              <div className={[
+                                "mt-1 h-4 w-4 rounded-full border flex-none",
+                                selected ? "border-sky-400 bg-sky-500/60" : "border-slate-500"
+                              ].join(" ")} />
+                              <div className="text-slate-100">{opt}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="mt-2">
+                      <label className="text-sm text-slate-300">Введите целое число (без единиц):</label>
+                      <input
+                        className="mt-2 w-full rounded-xl bg-slate-950/70 border border-slate-700/70 px-4 py-3 outline-none focus:ring-2 focus:ring-sky-500/50 text-lg"
+                        placeholder="Например: 12"
+                        value={answers[currentQ.id]?.value ?? ""}
+                        onChange={(e) => setAnswerNUM(currentQ.id, e.target.value)}
+                        inputMode="numeric"
+                        autoComplete="off"
+                      />
+                      <p className="text-xs text-slate-400 mt-2">
+                        Формулы в тесте не показываются. Используйте данные из условия.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <div className="text-xs text-slate-400">
+                    Попытка: <b className="text-slate-200">{attempt}</b>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => endAttempt("Досрочное завершение пользователем")}
+                      className="rounded-xl bg-rose-600 hover:bg-rose-500 px-5 py-3 font-semibold shadow"
+                    >
+                      Завершить
+                    </button>
+                    <button
+                      onClick={goNext}
+                      className="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-3 font-semibold shadow"
+                    >
+                      Далее
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {stage === "result" && (
+              <div className="rounded-2xl bg-slate-900/60 border border-slate-700/60 shadow-lg p-5">
+                <h2 className="text-lg font-semibold mb-3">Результат отправлен</h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div className="rounded-xl bg-slate-950/40 border border-slate-700/60 p-4">
+                    <div className="text-slate-400 text-xs">ФИ</div>
+                    <div className="font-semibold">{fio.trim()}</div>
+
+                    <div className="mt-3 text-slate-400 text-xs">Класс / Вариант</div>
+                    <div className="font-semibold">{klass} • {variant}</div>
+                  </div>
+
+                  <div className="rounded-xl bg-slate-950/40 border border-slate-700/60 p-4">
+                    <div className="text-slate-400 text-xs">Баллы</div>
+                    <div className="text-3xl font-extrabold">{score} <span className="text-base font-semibold text-slate-300">/ 30</span></div>
+
+                    <div className="mt-3 text-slate-400 text-xs">Попытка</div>
+                    <div className="font-semibold">{attempt}</div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl bg-slate-950/40 border border-slate-700/60 p-4 text-sm">
+                  <div className="text-slate-400 text-xs">Причина завершения</div>
+                  <div className="font-semibold">{reasonEnd}</div>
+
+                  <div className="mt-3 text-slate-400 text-xs">Время</div>
+                  <div className="text-slate-200">
+                    Начало: <span className="font-mono text-xs">{startedAt || "—"}</span><br/>
+                    Конец: <span className="font-mono text-xs">{endedAt || "—"}</span>
+                  </div>
+                </div>
+
+                <div className="mt-6 text-xs text-slate-400">
+                  Кнопки «Назад» нет. Для новой попытки обновите страницу (F5).
+                </div>
+              </div>
+            )}
+
+            <footer className="mt-6 text-center text-xs text-slate-500">
+              <div className="opacity-80">СОЧ 2 четверть • 9 класс • Однофайловый режим</div>
+            </footer>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
